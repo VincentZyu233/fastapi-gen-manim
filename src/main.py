@@ -1,5 +1,7 @@
 import os
+import sqlite3
 import asyncio
+from pathlib import Path
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.staticfiles import StaticFiles
 from src.config import HOST, PORT, OUTPUT_DIR
@@ -9,17 +11,43 @@ from src.tasks import task_store, schedule_cleanup, cleanup_worker
 
 app = FastAPI(title="Gen-Manim API (Docker Edition)")
 
+# Database setup for persistent counter
+DB_PATH = Path(__file__).parent.parent / "data.db"
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS counters (id INTEGER PRIMARY KEY, count INTEGER)''')
+    c.execute('INSERT OR IGNORE INTO counters (id, count) VALUES (1, 0)')
+    conn.commit()
+    conn.close()
+
+def get_and_increment_count():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('UPDATE counters SET count = count + 1 WHERE id = 1')
+    c.execute('SELECT count FROM counters WHERE id = 1')
+    count = c.fetchone()[0]
+    conn.commit()
+    conn.close()
+    return count
+
 # Mount static files
 app.mount("/artifacts", StaticFiles(directory=str(OUTPUT_DIR)), name="artifacts")
 
 @app.on_event("startup")
 async def startup_event():
+    init_db()
+    print(f"📊 Counter database initialized at {DB_PATH}")
     asyncio.create_task(cleanup_worker())
 
 @app.post("/render", response_model=RenderResponse)
 async def submit_render(req: RenderRequest, background_tasks: BackgroundTasks):
-    task_id = f"task_{len(task_store) + 1}"
+    current_count = get_and_increment_count()
+    task_id = f"task_{current_count}"
     
+    print(f"✨ This is the {current_count}th generation request.")
+
     task_store[task_id] = {
         "status": "processing",
         "path": None,

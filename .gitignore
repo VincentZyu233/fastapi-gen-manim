@@ -3,7 +3,8 @@
 
 # Output directory for generated videos/images
 output/
-
+# Database file
+data.db
 # Python
 __pycache__/
 *.py[cod]
