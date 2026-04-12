@@ -1,0 +1,14 @@
+server:
+  host: "0.0.0.0"
+  port: 63616
+
+storage:
+  output_dir: "./output"
+  retention_minutes: 10
+
+security:
+  render_timeout: 180
+
+docker:
+  image: "manimcommunity/manim:latest"
+  quality: "-ql" # -ql (low), -qm (medium), -qh (high)

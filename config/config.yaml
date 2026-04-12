@@ -1,0 +1,18 @@
+# 🖥️ Server Configuration
+server:
+  host: "0.0.0.0"  # 🌐 Listen on all interfaces (required for WSL2/Docker access)
+  port: 63616      # 🔌 API Port
+
+# 💾 Storage & Lifecycle
+storage:
+  output_dir: "../output"   # 📂 Directory to store generated videos/gifs
+  retention_minutes: 10     # ⏳ Time to keep files after being marked as sent (prevents accidental deletion)
+
+# 🛡️ Security Limits
+security:
+  render_timeout: 180       # ⏱️ Max rendering time in seconds before killing the Docker container
+
+# 🐳 Docker Rendering Engine
+docker:
+  image: "manimcommunity/manim:latest"  # 📦 Official Manim Community Docker Image
+  quality: "-ql"                        # ✨ Quality preset: -ql (low/fast), -qm (medium), -qh (high/slow)
