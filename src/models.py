@@ -1,9 +1,9 @@
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, Field
+from typing import Optional, Literal
 
 class RenderRequest(BaseModel):
     code: str
-    format: Optional[str] = "gif" # Default to gif as requested
+    format: Literal["gif", "mp4", "png"] = "gif"
     quality: Optional[str] = "medium"
 
 class RenderResponse(BaseModel):

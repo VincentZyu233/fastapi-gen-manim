@@ -15,7 +15,7 @@ async def render_manim_scene(code: str, task_id: str, fmt: str = "gif") -> dict:
     os.makedirs(work_dir, exist_ok=True)
     
     script_name = f"{task_id}.py"
-    output_ext = fmt if fmt == "gif" else "mp4"
+    output_ext = fmt if fmt in ["gif", "png"] else "mp4"
     output_filename = f"{task_id}.{output_ext}"
     script_path = work_dir / script_name
     
@@ -27,7 +27,7 @@ async def render_manim_scene(code: str, task_id: str, fmt: str = "gif") -> dict:
     
     try:
         # 1. Run the container in detached mode
-        format_flag = "--format=gif" if fmt == "gif" else ""
+        format_flag = f"--format={fmt}" if fmt != "mp4" else ""
         run_cmd = [
             "docker", "run", "-d", "--name", container_name,
             "--user", "root",
