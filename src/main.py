@@ -12,9 +12,11 @@ from src.tasks import task_store, schedule_cleanup, cleanup_worker
 app = FastAPI(title="Gen-Manim API (Docker Edition)")
 
 # Database setup for persistent counter
-DB_PATH = Path(__file__).parent.parent / "data.db"
+DATA_DIR = Path(__file__).parent.parent / "data"
+DB_PATH = DATA_DIR / "data.db"
 
 def init_db():
+    DATA_DIR.mkdir(exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS counters (id INTEGER PRIMARY KEY, count INTEGER)''')
